@@ -1,0 +1,402 @@
+openapi: 3.0.3
+info:
+  title: PGaaS Database Provisioning API
+  description: |
+    API for provisioning and managing PostgreSQL database instances on-demand within a Kubernetes cluster.
+
+    This API enables platform operators to:
+    - Create new PostgreSQL database instances with auto-generated credentials
+    - Check the status and health of provisioned databases
+    - List all database instances under management
+
+    **MVP Scope**: Create, status, and list operations only. Delete and advanced features (custom resource limits, backups) deferred to future releases.
+  version: 1.0.0
+  contact:
+    name: PGaaS Team
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+  - url: http://pgaas-api.default.svc.cluster.local
+    description: Kubernetes cluster internal
+
+tags:
+  - name: databases
+    description: Database instance management operations
+  - name: health
+    description: API service health and readiness checks
+
+paths:
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Returns API service health status (for Kubernetes liveness probe)
+      tags:
+        - health
+      operationId: healthCheck
+      responses:
+        '200':
+          description: API service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /ready:
+    get:
+      summary: Readiness check endpoint
+      description: Returns API service readiness status (for Kubernetes readiness probe)
+      tags:
+        - health
+      operationId: readinessCheck
+      responses:
+        '200':
+          description: API service is ready to accept requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ready"
+                  timestamp:
+                    type: string
+                    format: date-time
+        '503':
+          description: API service is not ready (dependencies unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /databases:
+    post:
+      summary: Create a new database instance
+      description: |
+        Provisions a new PostgreSQL database instance with auto-generated credentials.
+        The database name must be unique and follow naming conventions.
+
+        **Provisioning time**: Typically completes within 60 seconds (SC-001).
+        **Returns**: Connection credentials (returned only once, store securely).
+      tags:
+        - databases
+      operationId: createDatabase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDatabaseRequest'
+      responses:
+        '201':
+          description: Database instance created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateDatabaseResponse'
+        '400':
+          description: Invalid request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidName:
+                  value:
+                    error: "InvalidDatabaseName"
+                    message: "Database name must be 3-63 characters, alphanumeric with hyphens and underscores only"
+                    details: "Name 'my_db!' contains invalid character '!'"
+        '409':
+          description: Database with this name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                duplicate:
+                  value:
+                    error: "DuplicateDatabaseName"
+                    message: "A database with the name 'my-app-db' already exists"
+                    details: "Database names must be unique. Choose a different name."
+        '500':
+          description: Internal server error (provisioning failed)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                provisioningFailed:
+                  value:
+                    error: "ProvisioningFailed"
+                    message: "Failed to create Kubernetes resources"
+                    details: "StatefulSet creation failed: insufficient storage quota"
+
+    get:
+      summary: List all database instances
+      description: |
+        Returns a list of all provisioned database instances with their current status.
+        **Note**: Credentials are NOT included in list responses for security reasons.
+      tags:
+        - databases
+      operationId: listDatabases
+      responses:
+        '200':
+          description: List of database instances
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseListResponse'
+
+  /databases/{name}:
+    get:
+      summary: Get database status
+      description: |
+        Returns detailed status information for a specific database instance,
+        including health check results and lifecycle state.
+        **Note**: Credentials are NOT included in status responses.
+      tags:
+        - databases
+      operationId: getDatabaseStatus
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Database instance name
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9_-]{3,63}$'
+            example: "my-app-db"
+      responses:
+        '200':
+          description: Database status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseStatusResponse'
+        '404':
+          description: Database not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  value:
+                    error: "DatabaseNotFound"
+                    message: "Database 'my-app-db' does not exist"
+                    details: null
+
+components:
+  schemas:
+    CreateDatabaseRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 63
+          pattern: '^[a-zA-Z0-9_-]{3,63}$'
+          description: Database instance name (alphanumeric, hyphens, underscores)
+          example: "my-app-db"
+
+    CreateDatabaseResponse:
+      type: object
+      required:
+        - id
+        - name
+        - state
+        - created_at
+        - connection_info
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique database instance identifier
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        name:
+          type: string
+          description: Database instance name
+          example: "my-app-db"
+        state:
+          type: string
+          enum: [provisioning, running, error, stopped]
+          description: Current lifecycle state
+          example: "running"
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when provisioning was requested
+          example: "2025-12-20T10:00:00Z"
+        connection_info:
+          $ref: '#/components/schemas/ConnectionInfo'
+
+    ConnectionInfo:
+      type: object
+      required:
+        - host
+        - port
+        - database
+        - username
+        - password
+      properties:
+        host:
+          type: string
+          description: PostgreSQL server hostname (Kubernetes service DNS)
+          example: "postgres-my-app-db.postgres.default.svc.cluster.local"
+        port:
+          type: integer
+          description: PostgreSQL server port
+          example: 5432
+        database:
+          type: string
+          description: Default database name
+          example: "postgres"
+        username:
+          type: string
+          description: Generated database username
+          example: "user_a1b2c3d4"
+        password:
+          type: string
+          description: Generated database password (only returned on creation)
+          example: "SecureP@ssw0rd1234"
+
+    DatabaseStatusResponse:
+      type: object
+      required:
+        - id
+        - name
+        - state
+        - created_at
+        - updated_at
+        - connection_host
+        - connection_port
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique database instance identifier
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        name:
+          type: string
+          description: Database instance name
+          example: "my-app-db"
+        state:
+          type: string
+          enum: [provisioning, running, error, stopped]
+          description: Current lifecycle state
+          example: "running"
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when provisioning was requested
+          example: "2025-12-20T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Timestamp of last state change
+          example: "2025-12-20T10:01:30Z"
+        connection_host:
+          type: string
+          description: PostgreSQL server hostname
+          example: "postgres-my-app-db.postgres.default.svc.cluster.local"
+        connection_port:
+          type: integer
+          description: PostgreSQL server port
+          example: 5432
+        last_health_check:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp of most recent health check
+          example: "2025-12-20T10:01:30Z"
+        health_status:
+          type: boolean
+          nullable: true
+          description: Result of last health check (true=healthy, false=unhealthy, null=not checked)
+          example: true
+        error_message:
+          type: string
+          nullable: true
+          description: Error details if state is 'error'
+          example: null
+
+    DatabaseListResponse:
+      type: object
+      required:
+        - databases
+        - total
+      properties:
+        databases:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseSummary'
+          description: List of database instances
+        total:
+          type: integer
+          description: Total number of databases
+          example: 2
+
+    DatabaseSummary:
+      type: object
+      required:
+        - id
+        - name
+        - state
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique database instance identifier
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        name:
+          type: string
+          description: Database instance name
+          example: "my-app-db"
+        state:
+          type: string
+          enum: [provisioning, running, error, stopped]
+          description: Current lifecycle state
+          example: "running"
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when provisioning was requested
+          example: "2025-12-20T10:00:00Z"
+        health_status:
+          type: boolean
+          nullable: true
+          description: Result of last health check
+          example: true
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Error code
+          example: "DuplicateDatabaseName"
+        message:
+          type: string
+          description: Human-readable error message
+          example: "A database with the name 'my-app-db' already exists"
+        details:
+          type: string
+          nullable: true
+          description: Additional error details or resolution guidance
+          example: "Database names must be unique. Choose a different name or delete the existing database."
