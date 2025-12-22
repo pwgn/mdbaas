@@ -169,11 +169,11 @@ class TestDatabaseCredentialsValueObject:
         """
         credentials = DatabaseCredentials(
             username="user_abc123",
-            password="SecurePassword123!"
+            password="SecurePassword123!SecurePassword123!"  # 32+ chars
         )
 
         assert credentials.username == "user_abc123"
-        assert credentials.password == "SecurePassword123!"
+        assert credentials.password == "SecurePassword123!SecurePassword123!"
 
     def test_credentials_username_cannot_be_empty(self):
         """
