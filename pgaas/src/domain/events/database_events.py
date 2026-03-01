@@ -154,6 +154,60 @@ class DatabaseInstanceProvisioned(DomainEvent):
         )
 
 
+class DatabaseInstanceHealthStatusChanged(DomainEvent):
+    """
+    Event published when the health status of a running database instance changes.
+
+    Attributes:
+        database_id: Unique identifier of the database instance
+        database_name: Name of the database
+        is_healthy: Whether the database is healthy
+    """
+
+    def __init__(
+        self,
+        database_id: UUID,
+        database_name: str,
+        is_healthy: bool,
+        event_id: UUID | None = None,
+        occurred_at: datetime | None = None,
+    ) -> None:
+        super().__init__(event_id=event_id, occurred_at=occurred_at)
+        self._database_id = database_id
+        self._database_name = database_name
+        self._is_healthy = is_healthy
+
+    @property
+    def database_id(self) -> UUID:
+        return self._database_id
+
+    @property
+    def database_name(self) -> str:
+        return self._database_name
+
+    @property
+    def is_healthy(self) -> bool:
+        return self._is_healthy
+
+    def to_dict(self) -> dict:
+        base_dict = super().to_dict()
+        base_dict.update({
+            "database_id": str(self.database_id),
+            "database_name": self.database_name,
+            "is_healthy": self.is_healthy,
+        })
+        return base_dict
+
+    def __repr__(self) -> str:
+        return (
+            f"{self.event_type}("
+            f"database_id={self.database_id}, "
+            f"database_name={self.database_name}, "
+            f"is_healthy={self.is_healthy}, "
+            f"occurred_at={self.occurred_at.isoformat()})"
+        )
+
+
 class DatabaseInstanceProvisioningFailed(DomainEvent):
     """
     Event published when database instance provisioning fails.

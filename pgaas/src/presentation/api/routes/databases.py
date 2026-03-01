@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.presentation.api.schemas.database_schemas import (
     CreateDatabaseRequest,
     CreateDatabaseResponse,
+    DatabaseStatusResponse,
     ConnectionInfo as ConnectionInfoDTO,
     ErrorResponse,
 )
@@ -18,6 +19,10 @@ from src.application.services.provision_database_service import (
     ProvisionDatabaseService,
     DatabaseAlreadyExistsError,
     ProvisioningFailedError,
+)
+from src.application.services.get_database_status_service import (
+    GetDatabaseStatusService,
+    DatabaseNotFoundError,
 )
 from src.domain.services.credential_generator import CredentialGeneratorService
 from src.infrastructure.persistence.database import get_db_session
@@ -199,6 +204,108 @@ async def create_database(
             detail={
                 "error": "InternalServerError",
                 "message": "An unexpected error occurred during provisioning",
+                "details": str(e),
+            },
+        )
+
+
+def get_status_service(
+    db_session: AsyncSession = Depends(get_db_session),
+) -> GetDatabaseStatusService:
+    """
+    Dependency injection for GetDatabaseStatusService.
+
+    Creates required dependencies and returns the configured service.
+    """
+    repository = DatabaseInstanceRepository(db_session)
+    health_checker = HealthChecker()
+    return GetDatabaseStatusService(
+        repository=repository,
+        health_checker=health_checker,
+    )
+
+
+@router.get(
+    "/{name}",
+    status_code=status.HTTP_200_OK,
+    response_model=DatabaseStatusResponse,
+    responses={
+        200: {
+            "description": "Database status retrieved successfully",
+            "model": DatabaseStatusResponse,
+        },
+        404: {
+            "description": "Database not found",
+            "model": ErrorResponse,
+        },
+    },
+    summary="Get database status",
+    description=(
+        "Returns detailed status information for a specific database instance, "
+        "including health check results and lifecycle state. "
+        "Credentials are NOT included in status responses."
+    ),
+)
+async def get_database_status(
+    name: str,
+    status_svc: GetDatabaseStatusService = Depends(get_status_service),
+) -> DatabaseStatusResponse:
+    """
+    Get the status of a database instance.
+
+    Args:
+        name: Database name (path parameter)
+        status_svc: Injected status service
+
+    Returns:
+        DatabaseStatusResponse: Current status without credentials
+
+    Raises:
+        HTTPException 404: Database not found
+    """
+    ctx = {"database_name": name}
+    try:
+        logger.info(f"API request to get database status: {name}")
+
+        instance = await status_svc.get_status(name)
+
+        response = DatabaseStatusResponse(
+            id=instance.id,
+            name=instance.name.value,
+            state=instance.state.value,
+            created_at=instance.created_at,
+            updated_at=instance.updated_at,
+            connection_host=instance.connection_info.host if instance.connection_info else "",
+            connection_port=instance.connection_info.port if instance.connection_info else 5432,
+            last_health_check=instance.health_status.checked_at if instance.health_status else None,
+            health_status=instance.health_status.is_healthy if instance.health_status else None,
+            error_message=instance.error_message,
+        )
+
+        logger.info(
+            "Status query successful",
+            extra={**ctx, "state": instance.state.value},
+        )
+        return response
+
+    except DatabaseNotFoundError as e:
+        logger.info(f"Database not found: {name}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={
+                "error": "DatabaseNotFound",
+                "message": str(e),
+                "details": None,
+            },
+        )
+
+    except Exception as e:
+        logger.exception(f"Unexpected error querying database status: {name}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail={
+                "error": "InternalServerError",
+                "message": "An unexpected error occurred",
                 "details": str(e),
             },
         )

@@ -149,9 +149,10 @@ class DatabaseInstanceRepository(IDatabaseInstanceRepository):
         state = DatabaseState(orm.state.value)
 
         # Map credentials (password is hashed in DB, we use a placeholder)
+        # Placeholder must pass the 32-char minimum on DatabaseCredentials
         credentials = DatabaseCredentials(
             username=orm.username,
-            password="<hashed>",  # Password is hashed, not returned
+            password="<hashed-not-returned-credentials-x>",  # Password is hashed, not returned
         )
 
         # Map connection info
@@ -240,7 +241,7 @@ class DatabaseInstanceRepository(IDatabaseInstanceRepository):
             orm_instance.error_message = instance.error_message
 
             # Only update password if it's not the placeholder
-            if instance.credentials.password != "<hashed>":
+            if not instance.credentials.password.startswith("<hashed"):
                 orm_instance.password_hash = self._hash_password(instance.credentials.password)
 
         return orm_instance

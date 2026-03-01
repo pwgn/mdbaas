@@ -33,7 +33,7 @@ def make_running_instance(name: str = "test-db") -> DatabaseInstance:
         state=DatabaseState.RUNNING,
         credentials=DatabaseCredentials(
             username="user_abc123",
-            password="<hashed>",
+            password="<hashed-not-returned-credentials-x>",
         ),
         connection_info=ConnectionInfo(
             host=f"postgres-{name}.postgres.default.svc.cluster.local",
@@ -172,7 +172,10 @@ class TestGetDatabaseStatusService:
             name=DatabaseName("test-db"),
             id=uuid4(),
             state=DatabaseState.PROVISIONING,
-            credentials=DatabaseCredentials(username="user_abc123", password="<hashed>"),
+            credentials=DatabaseCredentials(
+                username="user_abc123",
+                password="<hashed-not-returned-credentials-x>",
+            ),
             connection_info=None,
             created_at=now,
             updated_at=now,
