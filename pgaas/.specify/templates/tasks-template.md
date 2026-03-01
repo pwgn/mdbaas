@@ -214,6 +214,10 @@ Examples of foundational tasks (adjust based on your project):
 - Services before endpoints
 - Core implementation before integration
 - Story complete before moving to next priority
+- **Commit after each TDD cycle** (NON-NEGOTIABLE):
+  1. Write tests → verify they FAIL → **commit** (`red: add failing tests for X`)
+  2. Implement until tests pass → **commit** (`green: implement X`)
+  3. Refactor if needed → verify tests still pass → **commit** (`refactor: clean up X`)
 
 ### Parallel Opportunities
 
@@ -271,13 +275,26 @@ With multiple developers:
 
 ---
 
+## TDD Commit Workflow (NON-NEGOTIABLE)
+
+Every TDD cycle MUST produce at least one commit. This is a hard requirement from the project constitution.
+
+```
+RED:      Write failing tests → run pytest (confirm FAIL) → git commit "red: ..."
+GREEN:    Implement minimum code → run pytest (confirm PASS) → git commit "green: ..."
+REFACTOR: Clean up code → run pytest (confirm still PASS) → git commit "refactor: ..."
+```
+
+**Why**: Small commits create a clear audit trail, make bisection easy, and enforce discipline.
+**No exceptions**: Do not batch multiple TDD cycles into a single commit.
+
 ## Notes
 
 - [P] tasks = different files, no dependencies
 - [Story] label maps task to specific user story for traceability
 - Each user story should be independently completable and testable
-- Verify tests fail before implementing (TDD Red-Green-Refactor)
-- Commit after each task or logical group
+- Verify tests fail before implementing (TDD Red → Green → Refactor → Commit)
+- **Commit after EVERY TDD cycle** — not after every task, not at end of day: after EACH cycle
 - Stop at any checkpoint to validate story independently
 - Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
 - **DDD Enforcement**: Domain layer tasks MUST NOT depend on infrastructure; use dependency inversion

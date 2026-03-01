@@ -206,6 +206,7 @@ Presentation Layer (REST API, CLI)
    - Implement orchestration
    - Write infrastructure tests
    - Implement persistence/K8s integration
+   - **Commit after each TDD cycle** (Red → Green → Refactor → Commit)
 5. **Review**: Code review checks constitution compliance
 6. **Deploy**: IaC-based deployment to target environment
 
@@ -227,6 +228,7 @@ When complex tasks require specialized expertise, leverage **Skills** to delegat
 **Constitution Compliance Checklist (per feature):**
 
 - [ ] Tests written before implementation
+- [ ] Each TDD cycle committed (Red → Green → Refactor → Commit)
 - [ ] Domain model isolated from infrastructure
 - [ ] Aggregate boundaries enforced
 - [ ] Ubiquitous language documented and used consistently
@@ -263,4 +265,4 @@ This constitution evolves with project needs. Propose amendments via PR with:
 - Impact analysis on existing code/templates
 - Migration plan if breaking change
 
-**Version**: 2.0.0 | **Ratified**: 2025-12-20 | **Last Amended**: 2025-12-21
+**Version**: 2.1.0 | **Ratified**: 2025-12-20 | **Last Amended**: 2026-03-01
