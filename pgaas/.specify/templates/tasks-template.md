@@ -83,7 +83,13 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T015 [P] Setup API routing structure with FastAPI in src/presentation/api/
 - [ ] T016 [P] Implement authentication/authorization middleware (if needed)
 
-**Checkpoint**: Foundation ready - user story implementation can now begin in parallel
+**Local Environment Bootstrap** ⚠️ REQUIRED — mocked tests cannot catch infrastructure bugs:
+- [ ] T017 Create `.env.example` with all required environment variables documented
+- [ ] T018 Create RBAC manifests (or equivalent access control) for local dev in k8s/rbac/ (if K8s involved)
+- [ ] T019 Verify migrations/schema setup runs against a real local database instance
+- [ ] T020 Verify app starts and health endpoint responds against real local infrastructure
+
+**Checkpoint**: Foundation ready AND local environment verified — user story implementation can now begin in parallel
 
 ---
 
@@ -126,7 +132,10 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T033 [US1] Add request/response DTOs (separate from domain) in src/presentation/api/schemas/
 - [ ] T034 [US1] Add logging and observability for user story 1 operations
 
-**Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
+**Real Smoke Test** (non-mocked — run against local infrastructure from Phase 2 bootstrap):
+- [ ] TXXX [US1] Real smoke test: exercise [primary US1 action] against local infrastructure, verify side effects (e.g. `kubectl get`, DB query, file exists)
+
+**Checkpoint**: At this point, User Story 1 should be fully functional and testable independently — both via mocked tests AND real infrastructure
 
 ---
 
@@ -148,7 +157,10 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
 - [ ] T023 [US2] Integrate with User Story 1 components (if needed)
 
-**Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
+**Real Smoke Test**:
+- [ ] TXXX [US2] Real smoke test: exercise [primary US2 action] against local infrastructure and verify result
+
+**Checkpoint**: At this point, User Stories 1 AND 2 should both work independently — mocked tests AND real infrastructure
 
 ---
 
@@ -169,7 +181,10 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T027 [US3] Implement [Service] in src/services/[service].py
 - [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
 
-**Checkpoint**: All user stories should now be independently functional
+**Real Smoke Test**:
+- [ ] TXXX [US3] Real smoke test: exercise [primary US3 action] against local infrastructure and verify result
+
+**Checkpoint**: All user stories should now be independently functional — mocked tests AND real infrastructure
 
 ---
 
@@ -195,11 +210,12 @@ Examples of foundational tasks (adjust based on your project):
 ### Phase Dependencies
 
 - **Setup (Phase 1)**: No dependencies - can start immediately
-- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
-- **User Stories (Phase 3+)**: All depend on Foundational phase completion
+- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories. **Includes local environment bootstrap** — real infrastructure must be running before any user story begins
+- **User Stories (Phase 3+)**: All depend on Foundational phase completion (including environment bootstrap)
+  - Each story ends with a **real smoke test** against local infrastructure — mocked tests alone are insufficient
   - User stories can then proceed in parallel (if staffed)
   - Or sequentially in priority order (P1 → P2 → P3)
-- **Polish (Final Phase)**: Depends on all desired user stories being complete
+- **Polish (Final Phase)**: Depends on all desired user stories being complete — both mocked tests and real smoke tests passing
 
 ### User Story Dependencies
 

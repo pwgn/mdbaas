@@ -208,7 +208,30 @@
 
 ---
 
-## Phase 6: Infrastructure as Code (Kubernetes Manifests)
+## Phase 6: Local E2E Validation (Real Infrastructure)
+
+**Purpose**: Verify the entire system works against a real Kubernetes cluster and PostgreSQL instance — not mocks. This phase should have been done incrementally alongside each user story. It uncovers bugs in infrastructure adapters (K8s managers, health checker) that mocked tests cannot catch.
+
+**⚠️ CRITICAL**: Run this before Phase 7 (K8s manifests). Bugs found here will affect the K8s deployment manifests.
+
+### Environment Bootstrap
+
+- [ ] TE01 Create RBAC ClusterRole and ClusterRoleBinding for API to manage StatefulSets/Services/Secrets/PVCs in postgres namespace in k8s/rbac/rbac.yaml
+- [ ] TE02 Create `.env.example` documenting all required environment variables with defaults and descriptions in pgaas/.env.example
+- [ ] TE03 Verify `uv run alembic upgrade head` runs cleanly against a real PostgreSQL instance (docker run postgres:15)
+- [ ] TE04 Verify API starts and `/health` responds: `uv run uvicorn src.presentation.api.main:app --reload` + `curl http://localhost:8000/health`
+
+### Real Smoke Tests (per user story)
+
+- [ ] TE05 [US1] Real smoke test: POST /databases against kind cluster, verify StatefulSet + Service + Secret appear via `kubectl get all -n postgres`
+- [ ] TE06 [US2] Real smoke test: GET /databases/{name} returns live health status after TE05 (real psycopg2 health check)
+- [ ] TE07 [US3] Real smoke test: GET /databases returns list with the database created in TE05
+
+**Checkpoint**: API communicates with a real Kubernetes cluster and real PostgreSQL. All three user stories verified against live infrastructure.
+
+---
+
+## Phase 7: Infrastructure as Code (Kubernetes Manifests)
 
 **Purpose**: Create Kubernetes deployment manifests per Constitution Principle II (IaC)
 
@@ -221,7 +244,7 @@
 
 ---
 
-## Phase 7: Polish & Cross-Cutting Concerns
+## Phase 8: Polish & Cross-Cutting Concerns
 
 **Purpose**: Improvements that affect multiple user stories
 
@@ -247,8 +270,9 @@
 - **User Stories (Phase 3-5)**: All depend on Foundational phase completion
   - User stories can then proceed in parallel (if staffed)
   - Or sequentially in priority order (P1 → P2 → P3)
-- **Infrastructure (Phase 6)**: Can be done in parallel with user stories (different files)
-- **Polish (Phase 7)**: Depends on all desired user stories being complete
+- **Local E2E Validation (Phase 6)**: Depends on all user stories being complete — validates real infrastructure before investing in deployment manifests
+- **Infrastructure (Phase 7)**: Depends on Phase 6 passing — manifests are informed by what actually works
+- **Polish (Phase 8)**: Depends on all desired user stories and Phase 6 being complete
 
 ### User Story Dependencies
 
