@@ -12,6 +12,8 @@ from src.presentation.api.schemas.database_schemas import (
     CreateDatabaseRequest,
     CreateDatabaseResponse,
     DatabaseStatusResponse,
+    DatabaseListResponse,
+    DatabaseSummary,
     ConnectionInfo as ConnectionInfoDTO,
     ErrorResponse,
 )
@@ -24,6 +26,7 @@ from src.application.services.get_database_status_service import (
     GetDatabaseStatusService,
     DatabaseNotFoundError,
 )
+from src.application.services.list_databases_service import ListDatabasesService
 from src.domain.services.credential_generator import CredentialGeneratorService
 from src.infrastructure.persistence.database import get_db_session
 from src.infrastructure.persistence.database_instance_repository import DatabaseInstanceRepository
@@ -301,6 +304,72 @@ async def get_database_status(
 
     except Exception as e:
         logger.exception(f"Unexpected error querying database status: {name}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail={
+                "error": "InternalServerError",
+                "message": "An unexpected error occurred",
+                "details": str(e),
+            },
+        )
+
+
+def get_list_service(
+    db_session: AsyncSession = Depends(get_db_session),
+) -> ListDatabasesService:
+    """Dependency injection for ListDatabasesService."""
+    repository = DatabaseInstanceRepository(db_session)
+    return ListDatabasesService(repository=repository)
+
+
+@router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=DatabaseListResponse,
+    responses={
+        200: {
+            "description": "List of database instances",
+            "model": DatabaseListResponse,
+        },
+    },
+    summary="List all database instances",
+    description=(
+        "Returns a list of all provisioned database instances with their current status. "
+        "Credentials are NOT included in list responses."
+    ),
+)
+async def list_databases(
+    list_svc: ListDatabasesService = Depends(get_list_service),
+) -> DatabaseListResponse:
+    """
+    List all database instances.
+
+    Returns:
+        DatabaseListResponse: All databases with summary info (no credentials)
+    """
+    try:
+        logger.info("API request to list databases")
+        instances = await list_svc.list_all()
+
+        summaries = [
+            DatabaseSummary(
+                id=inst.id,
+                name=inst.name.value,
+                state=inst.state.value,
+                created_at=inst.created_at,
+                health_status=inst.health_status.is_healthy if inst.health_status else None,
+            )
+            for inst in instances
+        ]
+
+        logger.info(
+            "List databases complete",
+            extra={"count": len(summaries)},
+        )
+        return DatabaseListResponse(databases=summaries, total=len(summaries))
+
+    except Exception as e:
+        logger.exception("Unexpected error listing databases")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail={
