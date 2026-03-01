@@ -291,3 +291,70 @@ pgaas/
 | Quickstart Guide | `quickstart.md` | Hands-on tutorial with examples | ✅ Complete |
 
 **Next Step**: Run `/speckit.tasks` to generate dependency-ordered task breakdown for implementation
+
+---
+
+## Real Environment Setup
+
+*Added 2026-03-01 after US1–US3 implementation. All 115 tests pass against mocks. This section describes what is needed to run against real infrastructure.*
+
+### What you need
+
+**1. Local Kubernetes cluster (kind recommended)**
+```bash
+kind create cluster --name pgaas
+kubectl create namespace postgres   # namespace where DB instances are provisioned
+```
+
+**2. Metadata PostgreSQL (Docker, runs outside the cluster)**
+```bash
+docker run -d --name pgaas-metadata \
+  -e POSTGRES_DB=pgaas_metadata \
+  -e POSTGRES_USER=pgaas \
+  -e POSTGRES_PASSWORD=changeme \
+  -p 5432:5432 postgres:15
+```
+
+**3. `.env` file in `pgaas/`**
+```env
+DATABASE_URL=postgresql+asyncpg://pgaas:changeme@localhost:5432/pgaas_metadata
+KUBERNETES_NAMESPACE=postgres
+KUBERNETES_IN_CLUSTER=false
+# KUBERNETES_CONFIG_FILE defaults to ~/.kube/config (kind sets this automatically)
+```
+
+**4. Run migrations**
+```bash
+cd pgaas/
+uv run alembic upgrade head
+```
+
+**5. Start the API**
+```bash
+uv run uvicorn src.presentation.api.main:app --reload
+```
+
+### Known gaps (blockers for a real run)
+
+| Gap | Severity | Where to fix |
+|---|---|---|
+| **No RBAC manifests** — the API process needs K8s permissions to create StatefulSets/Services/Secrets/PVCs in the `postgres` namespace | 🔴 Blocker | `k8s/rbac/` (not yet created) |
+| **K8s managers untested against a real cluster** — `StatefulSetManager`, `ServiceManager`, `SecretManager` written but never exercised. Likely have bugs | 🔴 Blocker | `src/infrastructure/kubernetes/` |
+| **Phase 6 not done** — no K8s manifests for the API service itself (needed for in-cluster deployment) | 🟡 Needed for in-cluster deploy | `k8s/api-service/` |
+| **No Dockerfile** — needed for in-cluster deployment (Phase 7 T091) | 🟡 Needed for in-cluster deploy | `pgaas/Dockerfile` |
+| **`quickstart.md` has wrong module path** — says `src.api.main:app`, should be `src.presentation.api.main:app` | 🟠 Minor | `quickstart.md` Step 1 |
+
+### Recommended smoke test path (quickest real end-to-end)
+
+Run the API locally (laptop) against a kind cluster — no Dockerfile or Phase 6 manifests needed:
+
+1. Start kind cluster + create `postgres` namespace
+2. Start metadata PostgreSQL via Docker
+3. Create `.env` as above
+4. Apply a minimal RBAC manifest granting the local kubectl user permission to manage StatefulSets/Services/Secrets in `postgres` namespace
+5. Run `uv run alembic upgrade head`
+6. Run `uv run uvicorn src.presentation.api.main:app --reload`
+7. `curl -X POST http://localhost:8000/databases -H "Content-Type: application/json" -d '{"name": "smoke-test"}'`
+8. `kubectl get statefulsets -n postgres` — should see `postgres-smoke-test` appear
+
+This will expose any bugs in the K8s managers before investing in Phase 6 deployment work.

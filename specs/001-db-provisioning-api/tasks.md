@@ -139,32 +139,32 @@
 
 ### Tests for User Story 2 (TDD - WRITE FIRST) ⚠️
 
-- [ ] T058 [P] [US2] Write application service test for get database status use case in tests/application/test_get_database_status_service.py
-- [ ] T059 [P] [US2] Write contract test for GET /databases/{name} endpoint validating OpenAPI compliance in tests/contract/test_database_status_contract.py
-- [ ] T060 [P] [US2] Write integration test for status query of running database in tests/integration/test_database_status.py
-- [ ] T061 [P] [US2] Write integration test for status query of non-existent database (404 error) in tests/integration/test_database_status.py
+- [X] T058 [P] [US2] Write application service test for get database status use case in tests/application/test_get_database_status_service.py
+- [X] T059 [P] [US2] Write contract test for GET /databases/{name} endpoint validating OpenAPI compliance in tests/contract/test_database_status_contract.py
+- [X] T060 [P] [US2] Write integration test for status query of running database in tests/integration/test_database_status.py
+- [X] T061 [P] [US2] Write integration test for status query of non-existent database (404 error) in tests/integration/test_database_status.py
 
 ### Implementation for User Story 2 (DDD Layers)
 
 **Domain Layer:**
 
-- [ ] T062 [P] [US2] Add updateHealthStatus method to DatabaseInstance aggregate in src/domain/model/database_instance.py
-- [ ] T063 [P] [US2] Define DatabaseInstanceHealthStatusChanged event in src/domain/events/database_events.py
+- [X] T062 [P] [US2] Add updateHealthStatus method to DatabaseInstance aggregate in src/domain/model/database_instance.py
+- [X] T063 [P] [US2] Define DatabaseInstanceHealthStatusChanged event in src/domain/events/database_events.py
 
 **Application Layer:**
 
-- [ ] T064 [US2] Implement GetDatabaseStatusService application service in src/application/services/get_database_status_service.py (fetches via repository, runs health check via infrastructure, updates health status on aggregate, persists, returns status)
-- [ ] T065 [US2] Add error handling for database not found (404) in application layer
+- [X] T064 [US2] Implement GetDatabaseStatusService application service in src/application/services/get_database_status_service.py (fetches via repository, runs health check via infrastructure, updates health status on aggregate, persists, returns status)
+- [X] T065 [US2] Add error handling for database not found (404) in application layer
 
 **Infrastructure Layer:**
 
-- [ ] T066 [US2] Add find_by_name method implementation to DatabaseInstanceRepository in src/infrastructure/persistence/database_instance_repository.py
+- [X] T066 [US2] Add find_by_name method implementation to DatabaseInstanceRepository in src/infrastructure/persistence/database_instance_repository.py
 
 **Presentation Layer:**
 
-- [ ] T067 [P] [US2] Create DatabaseStatusResponse DTO schema per data-model.md in src/presentation/api/schemas/database_schemas.py
-- [ ] T068 [US2] Implement GET /databases/{name} route handler in src/presentation/api/routes/databases.py
-- [ ] T069 [US2] Add logging for status queries in src/application/services/get_database_status_service.py
+- [X] T067 [P] [US2] Create DatabaseStatusResponse DTO schema per data-model.md in src/presentation/api/schemas/database_schemas.py
+- [X] T068 [US2] Implement GET /databases/{name} route handler in src/presentation/api/routes/databases.py
+- [X] T069 [US2] Add logging for status queries in src/application/services/get_database_status_service.py
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
