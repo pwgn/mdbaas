@@ -115,3 +115,7 @@ async def get_session_dependency() -> AsyncGenerator[AsyncSession, None]:
     """
     async with get_session() as session:
         yield session
+
+
+# Alias for convenience
+get_db_session = get_session_dependency

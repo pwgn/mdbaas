@@ -20,13 +20,13 @@
 
 **Purpose**: Project initialization with uv and basic structure
 
-- [ ] T001 Create project directory structure in pgaas/: src/domain/, src/application/, src/infrastructure/, src/presentation/, src/config/, tests/domain/, tests/application/, tests/contract/, tests/integration/, tests/unit/, docs/, k8s/
-- [ ] T002 Initialize Python project with uv: run `uv init --name pgaas --python 3.11` in pgaas/ directory
-- [ ] T003 Add production dependencies: `uv add fastapi uvicorn[standard] kubernetes-asyncio psycopg2-binary pydantic pydantic-settings sqlalchemy alembic bcrypt pyyaml python-multipart`
-- [ ] T004 Add development dependencies: `uv add --dev pytest pytest-asyncio pytest-cov httpx`
-- [ ] T005 [P] Create pytest.ini configuration for asyncio mode and test markers in pgaas/pytest.ini
-- [ ] T006 [P] Create .gitignore for Python project in pgaas/.gitignore (include .venv/, __pycache__/, .pytest_cache/, *.pyc, .coverage, htmlcov/)
-- [ ] T007 [P] Create README.md with project overview, uv installation guide, and DDD architecture diagram in pgaas/README.md
+- [X] T001 Create project directory structure in pgaas/: src/domain/, src/application/, src/infrastructure/, src/presentation/, src/config/, tests/domain/, tests/application/, tests/contract/, tests/integration/, tests/unit/, docs/, k8s/
+- [X] T002 Initialize Python project with uv: run `uv init --name pgaas --python 3.11` in pgaas/ directory
+- [X] T003 Add production dependencies: `uv add fastapi uvicorn[standard] kubernetes-asyncio psycopg2-binary pydantic pydantic-settings sqlalchemy alembic bcrypt pyyaml python-multipart`
+- [X] T004 Add development dependencies: `uv add --dev pytest pytest-asyncio pytest-cov httpx`
+- [X] T005 [P] Create pytest.ini configuration for asyncio mode and test markers in pgaas/pytest.ini
+- [X] T006 [P] Create .gitignore for Python project in pgaas/.gitignore (include .venv/, __pycache__/, .pytest_cache/, *.pyc, .coverage, htmlcov/)
+- [X] T007 [P] Create README.md with project overview, uv installation guide, and DDD architecture diagram in pgaas/README.md
 
 ---
 
@@ -38,31 +38,31 @@
 
 ### Domain Layer Setup (Pure Business Logic)
 
-- [ ] T008 Create ubiquitous language glossary in docs/ubiquitous-language.md with 7 core domain terms from spec.md
-- [ ] T009 [P] Create base Entity class with identity equality in src/domain/model/base.py
-- [ ] T010 [P] Create base ValueObject class with value equality in src/domain/model/base.py
-- [ ] T011 [P] Create base DomainEvent class in src/domain/events/base.py
-- [ ] T012 Define IDatabaseInstanceRepository interface in src/domain/repositories/database_instance_repository.py with methods: find_by_id, find_by_name, find_all, save, exists_by_name
+- [X] T008 Create ubiquitous language glossary in docs/ubiquitous-language.md with 7 core domain terms from spec.md
+- [X] T009 [P] Create base Entity class with identity equality in src/domain/model/base.py
+- [X] T010 [P] Create base ValueObject class with value equality in src/domain/model/base.py
+- [X] T011 [P] Create base DomainEvent class in src/domain/events/base.py
+- [X] T012 Define IDatabaseInstanceRepository interface in src/domain/repositories/database_instance_repository.py with methods: find_by_id, find_by_name, find_all, save, exists_by_name
 
 ### Application Layer Setup (Use Case Orchestration)
 
-- [ ] T013 [P] Create application service base structure in src/application/services/__init__.py
-- [ ] T014 [P] Setup dependency injection helpers in src/config/dependencies.py
+- [X] T013 [P] Create application service base structure in src/application/services/__init__.py
+- [X] T014 [P] Setup dependency injection helpers in src/config/dependencies.py
 
 ### Infrastructure Layer Setup (Technical Concerns)
 
-- [ ] T015 Setup database configuration using pydantic BaseSettings in src/config/settings.py
-- [ ] T016 [P] Create database session factory with SQLAlchemy async engine in src/infrastructure/persistence/database.py
-- [ ] T017 [P] Create SQLAlchemy Base and configure metadata in src/infrastructure/persistence/models.py
-- [ ] T018 [P] Initialize Alembic for migrations: run `uv run alembic init alembic` in pgaas/
-- [ ] T019 [P] Configure Kubernetes client factory with kubernetes_asyncio in src/infrastructure/kubernetes/k8s_client.py
+- [X] T015 Setup database configuration using pydantic BaseSettings in src/config/settings.py
+- [X] T016 [P] Create database session factory with SQLAlchemy async engine in src/infrastructure/persistence/database.py
+- [X] T017 [P] Create SQLAlchemy Base and configure metadata in src/infrastructure/persistence/models.py
+- [X] T018 [P] Initialize Alembic for migrations: run `uv run alembic init alembic` in pgaas/
+- [X] T019 [P] Configure Kubernetes client factory with kubernetes_asyncio in src/infrastructure/kubernetes/k8s_client.py
 
 ### Presentation Layer Setup (API Structure)
 
-- [ ] T020 Create FastAPI app instance with metadata, CORS, and OpenAPI config in src/presentation/api/main.py
-- [ ] T021 [P] Implement health check endpoints (GET /health, GET /ready) in src/presentation/api/routes/health.py
-- [ ] T022 [P] Write contract test for health endpoints validating OpenAPI spec in tests/contract/test_health_contract.py
-- [ ] T023 Register health routes with FastAPI app in src/presentation/api/main.py
+- [X] T020 Create FastAPI app instance with metadata, CORS, and OpenAPI config in src/presentation/api/main.py
+- [X] T021 [P] Implement health check endpoints (GET /health, GET /ready) in src/presentation/api/routes/health.py
+- [X] T022 [P] Write contract test for health endpoints validating OpenAPI spec in tests/contract/test_health_contract.py
+- [X] T023 Register health routes with FastAPI app in src/presentation/api/main.py
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -78,54 +78,54 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T024 [P] [US1] Write domain model test for DatabaseInstance aggregate invariants in tests/domain/test_database_instance.py (name uniqueness, state transitions, credential generation)
-- [ ] T025 [P] [US1] Write domain model test for DatabaseName value object validation in tests/domain/test_value_objects.py (3-63 chars, alphanumeric + hyphens + underscores)
-- [ ] T026 [P] [US1] Write domain model test for DatabaseState value object transitions in tests/domain/test_value_objects.py
-- [ ] T027 [P] [US1] Write domain service test for credential generation in tests/domain/test_credential_generator.py
-- [ ] T028 [P] [US1] Write application service test for provision database use case in tests/application/test_provision_database_service.py
-- [ ] T029 [P] [US1] Write contract test for POST /databases endpoint validating OpenAPI compliance in tests/contract/test_database_create_contract.py
-- [ ] T030 [P] [US1] Write integration test for full provisioning flow (API → K8s → health check) in tests/integration/test_provisioning_flow.py
+- [X] T024 [P] [US1] Write domain model test for DatabaseInstance aggregate invariants in tests/domain/test_database_instance.py (name uniqueness, state transitions, credential generation)
+- [X] T025 [P] [US1] Write domain model test for DatabaseName value object validation in tests/domain/test_value_objects.py (3-63 chars, alphanumeric + hyphens + underscores)
+- [X] T026 [P] [US1] Write domain model test for DatabaseState value object transitions in tests/domain/test_value_objects.py
+- [X] T027 [P] [US1] Write domain service test for credential generation in tests/domain/test_credential_generator.py
+- [X] T028 [P] [US1] Write application service test for provision database use case in tests/application/test_provision_database_service.py
+- [X] T029 [P] [US1] Write contract test for POST /databases endpoint validating OpenAPI compliance in tests/contract/test_database_create_contract.py
+- [X] T030 [P] [US1] Write integration test for full provisioning flow (API → K8s → health check) in tests/integration/test_provisioning_flow.py
 
 ### Implementation for User Story 1 (DDD Layers)
 
 **Domain Layer (Pure Business Logic):**
 
-- [ ] T031 [P] [US1] Create DatabaseName value object with validation in src/domain/model/value_objects.py
-- [ ] T032 [P] [US1] Create DatabaseState value object (enum: Provisioning, Running, Error, Stopped) in src/domain/model/value_objects.py
-- [ ] T033 [P] [US1] Create DatabaseCredentials value object (immutable username/password pair) in src/domain/model/value_objects.py
-- [ ] T034 [P] [US1] Create ConnectionInfo value object (host, port, database name) in src/domain/model/value_objects.py
-- [ ] T035 [P] [US1] Create HealthStatus value object (healthy/unhealthy with timestamp) in src/domain/model/value_objects.py
-- [ ] T036 [US1] Create DatabaseInstance aggregate root with invariants in src/domain/model/database_instance.py (enforces name uniqueness, state transitions, credential generation rules)
-- [ ] T037 [P] [US1] Define DatabaseInstanceProvisioningStarted event in src/domain/events/database_events.py
-- [ ] T038 [P] [US1] Define DatabaseInstanceProvisioned event in src/domain/events/database_events.py
-- [ ] T039 [P] [US1] Define DatabaseInstanceProvisioningFailed event in src/domain/events/database_events.py
-- [ ] T040 [US1] Implement CredentialGeneratorService domain service in src/domain/services/credential_generator.py using secrets module
+- [X] T031 [P] [US1] Create DatabaseName value object with validation in src/domain/model/value_objects.py
+- [X] T032 [P] [US1] Create DatabaseState value object (enum: Provisioning, Running, Error, Stopped) in src/domain/model/value_objects.py
+- [X] T033 [P] [US1] Create DatabaseCredentials value object (immutable username/password pair) in src/domain/model/value_objects.py
+- [X] T034 [P] [US1] Create ConnectionInfo value object (host, port, database name) in src/domain/model/value_objects.py
+- [X] T035 [P] [US1] Create HealthStatus value object (healthy/unhealthy with timestamp) in src/domain/model/value_objects.py
+- [X] T036 [US1] Create DatabaseInstance aggregate root with invariants in src/domain/model/database_instance.py (enforces name uniqueness, state transitions, credential generation rules)
+- [X] T037 [P] [US1] Define DatabaseInstanceProvisioningStarted event in src/domain/events/database_events.py
+- [X] T038 [P] [US1] Define DatabaseInstanceProvisioned event in src/domain/events/database_events.py
+- [X] T039 [P] [US1] Define DatabaseInstanceProvisioningFailed event in src/domain/events/database_events.py
+- [X] T040 [US1] Implement CredentialGeneratorService domain service in src/domain/services/credential_generator.py using secrets module
 
 **Application Layer (Use Case Orchestration):**
 
-- [ ] T041 [US1] Implement ProvisionDatabaseService application service in src/application/services/provision_database_service.py (orchestrates: validate name, check duplicates via repository, generate credentials via domain service, create K8s resources via infrastructure, wait for ready, update aggregate state, persist via repository)
-- [ ] T042 [US1] Add validation and error handling in application layer for invalid names and duplicate detection
+- [X] T041 [US1] Implement ProvisionDatabaseService application service in src/application/services/provision_database_service.py (orchestrates: validate name, check duplicates via repository, generate credentials via domain service, create K8s resources via infrastructure, wait for ready, update aggregate state, persist via repository)
+- [X] T042 [US1] Add validation and error handling in application layer for invalid names and duplicate detection
 
 **Infrastructure Layer (Technical Concerns):**
 
-- [ ] T043 [P] [US1] Create DatabaseInstanceORM model with SQLAlchemy in src/infrastructure/persistence/models.py (separate from domain model, maps to database_instances table)
-- [ ] T044 [US1] Implement DatabaseInstanceRepository using SQLAlchemy in src/infrastructure/persistence/database_instance_repository.py (maps between domain DatabaseInstance and ORM model)
-- [ ] T045 [US1] Create Alembic migration for database_instances table: run `uv run alembic revision --autogenerate -m "Add database_instances table"`
-- [ ] T046 [P] [US1] Implement StatefulSetManager in src/infrastructure/kubernetes/statefulset_manager.py with create_statefulset method
-- [ ] T047 [P] [US1] Implement ServiceManager in src/infrastructure/kubernetes/service_manager.py with create_service method (headless service)
-- [ ] T048 [P] [US1] Implement SecretManager in src/infrastructure/kubernetes/secret_manager.py with create_secret method for credentials
-- [ ] T049 [US1] Implement wait_for_ready method in src/infrastructure/kubernetes/statefulset_manager.py with 60-second timeout (per SC-001)
-- [ ] T050 [US1] Implement health check function using psycopg2 in src/infrastructure/persistence/health_checker.py (TCP + SELECT 1 query)
+- [X] T043 [P] [US1] Create DatabaseInstanceORM model with SQLAlchemy in src/infrastructure/persistence/models.py (separate from domain model, maps to database_instances table)
+- [X] T044 [US1] Implement DatabaseInstanceRepository using SQLAlchemy in src/infrastructure/persistence/database_instance_repository.py (maps between domain DatabaseInstance and ORM model)
+- [X] T045 [US1] Create Alembic migration for database_instances table: run `uv run alembic revision --autogenerate -m "Add database_instances table"`
+- [X] T046 [P] [US1] Implement StatefulSetManager in src/infrastructure/kubernetes/statefulset_manager.py with create_statefulset method
+- [X] T047 [P] [US1] Implement ServiceManager in src/infrastructure/kubernetes/service_manager.py with create_service method (headless service)
+- [X] T048 [P] [US1] Implement SecretManager in src/infrastructure/kubernetes/secret_manager.py with create_secret method for credentials
+- [X] T049 [US1] Implement wait_for_ready method in src/infrastructure/kubernetes/statefulset_manager.py with 60-second timeout (per SC-001)
+- [X] T050 [US1] Implement health check function using psycopg2 in src/infrastructure/persistence/health_checker.py (TCP + SELECT 1 query)
 
 **Presentation Layer (API Endpoints):**
 
-- [ ] T051 [P] [US1] Create CreateDatabaseRequest DTO schema with validation in src/presentation/api/schemas/database_schemas.py
-- [ ] T052 [P] [US1] Create CreateDatabaseResponse DTO schema in src/presentation/api/schemas/database_schemas.py
-- [ ] T053 [P] [US1] Create ConnectionInfo DTO schema in src/presentation/api/schemas/database_schemas.py
-- [ ] T054 [P] [US1] Create ErrorResponse DTO schema in src/presentation/api/schemas/database_schemas.py
-- [ ] T055 [US1] Implement POST /databases route handler in src/presentation/api/routes/databases.py (maps DTO → application service → DTO)
-- [ ] T056 [US1] Register database routes with FastAPI app in src/presentation/api/main.py
-- [ ] T057 [US1] Add structured logging for provisioning operations in src/application/services/provision_database_service.py
+- [X] T051 [P] [US1] Create CreateDatabaseRequest DTO schema with validation in src/presentation/api/schemas/database_schemas.py
+- [X] T052 [P] [US1] Create CreateDatabaseResponse DTO schema in src/presentation/api/schemas/database_schemas.py
+- [X] T053 [P] [US1] Create ConnectionInfo DTO schema in src/presentation/api/schemas/database_schemas.py
+- [X] T054 [P] [US1] Create ErrorResponse DTO schema in src/presentation/api/schemas/database_schemas.py
+- [X] T055 [US1] Implement POST /databases route handler in src/presentation/api/routes/databases.py (maps DTO → application service → DTO)
+- [X] T056 [US1] Register database routes with FastAPI app in src/presentation/api/main.py
+- [X] T057 [US1] Add structured logging for provisioning operations in src/application/services/provision_database_service.py
 
 **Checkpoint**: At this point, User Story 1 (create database) should be fully functional and testable independently. This is the MVP!
 

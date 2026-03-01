@@ -97,7 +97,7 @@ class TestDatabaseInstanceStateTransitions:
 
         credentials = DatabaseCredentials(
             username="user_abc123",
-            password="SecurePass123!"
+            password="SecurePass123!SecurePass123!SecurePass123!"
         )
         connection_info = ConnectionInfo(
             host="postgres-running-db.postgres.default.svc.cluster.local",
@@ -121,7 +121,7 @@ class TestDatabaseInstanceStateTransitions:
 
         credentials = DatabaseCredentials(
             username="user_xyz789",
-            password="AnotherPass456!"
+            password="AnotherPass456!AnotherPass456!AnotherPass456!"
         )
         connection_info = ConnectionInfo(
             host="postgres-event-running-db.postgres.default.svc.cluster.local",
@@ -177,7 +177,7 @@ class TestDatabaseInstanceStateTransitions:
         instance = DatabaseInstance(name=name)
 
         # First, transition to RUNNING
-        credentials = DatabaseCredentials(username="user_test", password="Pass123!")
+        credentials = DatabaseCredentials(username="user_test", password="Pass123!Pass123!Pass123!Pass123!Pass123!")
         connection_info = ConnectionInfo(
             host="postgres-invalid-transition-db.postgres.default.svc.cluster.local",
             port=5432,
@@ -204,7 +204,7 @@ class TestDatabaseInstanceCredentials:
 
         credentials = DatabaseCredentials(
             username="user_cred123",
-            password="SecurePassword789!"
+            password="SecurePassword789!SecurePassword789!SecurePassword789!"
         )
         connection_info = ConnectionInfo(
             host="postgres-cred-db.postgres.default.svc.cluster.local",
@@ -227,7 +227,7 @@ class TestDatabaseInstanceCredentials:
 
         credentials1 = DatabaseCredentials(
             username="user_first",
-            password="FirstPass123!"
+            password="FirstPass123!FirstPass123!FirstPass123!FirstPass123!"
         )
         connection_info = ConnectionInfo(
             host="postgres-immutable-cred-db.postgres.default.svc.cluster.local",
@@ -240,7 +240,7 @@ class TestDatabaseInstanceCredentials:
         # Attempting to set credentials again should raise an error
         credentials2 = DatabaseCredentials(
             username="user_second",
-            password="SecondPass456!"
+            password="SecondPass456!SecondPass456!SecondPass456!SecondPass456!"
         )
 
         with pytest.raises(ValueError, match="Credentials already set"):
@@ -260,7 +260,7 @@ class TestDatabaseInstanceHealthStatus:
         instance = DatabaseInstance(name=name)
 
         # First, transition to RUNNING
-        credentials = DatabaseCredentials(username="user_health", password="HealthPass123!")
+        credentials = DatabaseCredentials(username="user_health", password="HealthPass123!HealthPass123!HealthPass123!HealthPass123!")
         connection_info = ConnectionInfo(
             host="postgres-health-db.postgres.default.svc.cluster.local",
             port=5432,

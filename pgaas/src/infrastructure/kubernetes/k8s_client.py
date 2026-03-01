@@ -92,6 +92,31 @@ def get_apps_v1_api() -> client.AppsV1Api:
     return client.AppsV1Api(_api_client)
 
 
+def get_k8s_client() -> ApiClient:
+    """
+    Get the Kubernetes API client.
+
+    Returns:
+        ApiClient: Kubernetes API client instance
+
+    Raises:
+        RuntimeError: If Kubernetes client not initialized
+
+    Usage in FastAPI route:
+        @router.post("/databases")
+        async def create_database(
+            k8s_client: ApiClient = Depends(get_k8s_client)
+        ):
+            # client automatically injected
+            ...
+    """
+    if _api_client is None:
+        raise RuntimeError(
+            "Kubernetes client not initialized. Call init_kubernetes() first."
+        )
+    return _api_client
+
+
 async def get_kubernetes_client_dependency() -> AsyncGenerator[tuple[client.CoreV1Api, client.AppsV1Api], None]:
     """
     FastAPI dependency for injecting Kubernetes clients.

@@ -27,9 +27,6 @@ htmlcov/
 *~
 .DS_Store
 
-# uv
-uv.lock
-
 # Build artifacts
 build/
 dist/
@@ -61,3 +58,7 @@ alembic/versions/*.pyc
 *.bak
 *.swp
 .~*
+
+# Claude Code
+.claude/
+NOT-FOR-AI.md

@@ -64,13 +64,10 @@ if settings.cors_enabled:
 
 # Register route handlers
 # Health routes will be imported and registered here
-from src.presentation.api.routes import health
+from src.presentation.api.routes import health, databases
 
 app.include_router(health.router, tags=["Health"])
-
-# Database routes will be registered later in Phase 3
-# from src.presentation.api.routes import databases
-# app.include_router(databases.router, prefix="/databases", tags=["Databases"])
+app.include_router(databases.router, prefix="/databases", tags=["Databases"])
 
 
 @app.exception_handler(Exception)

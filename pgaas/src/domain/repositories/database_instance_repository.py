@@ -58,19 +58,18 @@ class IDatabaseInstanceRepository(ABC):
         ...
 
     @abstractmethod
-    async def find_by_name(self, name: "DatabaseName") -> "DatabaseInstance | None":
+    async def find_by_name(self, name: str) -> "DatabaseInstance | None":
         """
         Retrieve a DatabaseInstance by its unique name.
 
         Args:
-            name: DatabaseName value object
+            name: Database name string
 
         Returns:
             The DatabaseInstance if found, None otherwise
 
         Example:
-            name = DatabaseName("my-app-db")
-            instance = await repo.find_by_name(name)
+            instance = await repo.find_by_name("my-app-db")
             if instance:
                 print(f"Database state: {instance.state}")
         """
@@ -124,7 +123,7 @@ class IDatabaseInstanceRepository(ABC):
         ...
 
     @abstractmethod
-    async def exists_by_name(self, name: "DatabaseName") -> bool:
+    async def exists_by_name(self, name: str) -> bool:
         """
         Check if a DatabaseInstance with the given name already exists.
 
@@ -133,14 +132,13 @@ class IDatabaseInstanceRepository(ABC):
         provisioning.
 
         Args:
-            name: DatabaseName value object to check
+            name: Database name string to check
 
         Returns:
             True if a DatabaseInstance with this name exists, False otherwise
 
         Example:
-            name = DatabaseName("my-app-db")
-            if await repo.exists_by_name(name):
-                raise ValueError(f"Database {name} already exists")
+            if await repo.exists_by_name("my-app-db"):
+                raise ValueError("Database my-app-db already exists")
         """
         ...

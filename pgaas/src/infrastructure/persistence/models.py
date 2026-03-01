@@ -161,9 +161,9 @@ class DatabaseInstanceORM(Base):
 
 
 # Indexes for query optimization
+# Composite index for filtering by state and ordering by creation time
 Index(
     "ix_database_instances_state_created_at",
     DatabaseInstanceORM.state,
     DatabaseInstanceORM.created_at,
-    comment="Composite index for filtering by state and ordering by creation time",
 )
