@@ -32,14 +32,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     # 1. Create the enum type used for the 'state' column
-    database_state_enum = postgresql.ENUM(
-        "provisioning",
-        "running",
-        "error",
-        "stopped",
-        name="database_state_enum",
-    )
-    database_state_enum.create(op.get_bind(), checkfirst=True)
+    # Use raw DDL to avoid SQLAlchemy double-creation issues with async drivers
+    op.execute("CREATE TYPE database_state_enum AS ENUM ('provisioning', 'running', 'error', 'stopped')")
 
     # 2. Create the database_instances table
     op.create_table(
@@ -58,12 +52,13 @@ def upgrade() -> None:
         ),
         sa.Column(
             "state",
-            sa.Enum(
+            postgresql.ENUM(
                 "provisioning",
                 "running",
                 "error",
                 "stopped",
                 name="database_state_enum",
+                create_type=False,
             ),
             nullable=False,
             comment="Current lifecycle state",

@@ -16,11 +16,10 @@ from sqlalchemy import (
     Integer,
     DateTime,
     Boolean,
-    Enum,
     Text,
     Index,
 )
-from sqlalchemy.dialects.postgresql import UUID as PostgreSQLUUID
+from sqlalchemy.dialects.postgresql import UUID as PostgreSQLUUID, ENUM as PgEnum
 from sqlalchemy.orm import DeclarativeBase
 
 
@@ -85,7 +84,7 @@ class DatabaseInstanceORM(Base):
 
     # Lifecycle state
     state = Column(
-        Enum(DatabaseStateEnum, name="database_state_enum"),
+        PgEnum(DatabaseStateEnum, name="database_state_enum", create_type=False),
         nullable=False,
         default=DatabaseStateEnum.PROVISIONING,
         index=True,

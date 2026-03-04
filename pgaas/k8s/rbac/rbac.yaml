@@ -1,0 +1,62 @@
+---
+# ClusterRole: grants permissions to manage PostgreSQL instances in any namespace
+# The API process (pgaas) needs these permissions to provision database instances.
+#
+# Resources managed:
+#   - StatefulSets: create and monitor PostgreSQL database pods
+#   - Services:     create headless services for stable DNS names
+#   - Secrets:      create credential secrets referenced by StatefulSets
+#   - PVCs:         implicitly created by StatefulSet volumeClaimTemplates (watch only)
+#
+# Bind this role to the ServiceAccount that runs the pgaas API process.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pgaas-database-manager
+  labels:
+    app: pgaas
+    managed-by: pgaas
+rules:
+  # StatefulSet management — create + watch readiness
+  - apiGroups: ["apps"]
+    resources: ["statefulsets"]
+    verbs: ["create", "get", "list", "watch"]
+
+  # Service management — create headless services for DNS
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["create", "get", "list"]
+
+  # Secret management — create credential secrets
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["create", "get", "list"]
+
+  # PVC management — watch PVCs created by StatefulSet volumeClaimTemplates
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    verbs: ["get", "list", "watch"]
+
+---
+# ClusterRoleBinding: bind the ClusterRole to the pgaas ServiceAccount
+#
+# For local development with kind, this binds to the 'default' ServiceAccount
+# in the 'default' namespace. Adjust namespace to match where pgaas runs.
+#
+# Production: create a dedicated ServiceAccount in the pgaas namespace and
+# update the subject accordingly.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: pgaas-database-manager-binding
+  labels:
+    app: pgaas
+    managed-by: pgaas
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: pgaas-database-manager
+subjects:
+  - kind: ServiceAccount
+    name: default
+    namespace: default
