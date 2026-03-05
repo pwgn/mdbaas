@@ -219,8 +219,8 @@ class DatabaseInstanceRepository(IDatabaseInstanceRepository):
                 updated_at=instance.updated_at,
                 connection_host=instance.connection_info.host if instance.connection_info else "",
                 connection_port=instance.connection_info.port if instance.connection_info else 5432,
-                username=instance.credentials.username,
-                password_hash=self._hash_password(instance.credentials.password),
+                username=instance.credentials.username if instance.credentials else "",
+                password_hash=self._hash_password(instance.credentials.password) if instance.credentials else "",
                 last_health_check=instance.health_status.checked_at if instance.health_status else None,
                 health_status=instance.health_status.is_healthy if instance.health_status else None,
                 error_message=instance.error_message,
@@ -240,8 +240,9 @@ class DatabaseInstanceRepository(IDatabaseInstanceRepository):
 
             orm_instance.error_message = instance.error_message
 
-            # Only update password if it's not the placeholder
-            if not instance.credentials.password.startswith("<hashed"):
+            # Only update password if credentials exist and it's not the placeholder
+            if instance.credentials and not instance.credentials.password.startswith("<hashed"):
+                orm_instance.username = instance.credentials.username
                 orm_instance.password_hash = self._hash_password(instance.credentials.password)
 
         return orm_instance
@@ -266,8 +267,8 @@ class DatabaseInstanceRepository(IDatabaseInstanceRepository):
         Returns:
             Bcrypt hash as string
         """
-        # Skip hashing if it's the placeholder
-        if password == "<hashed>":
+        # Skip hashing if it's the placeholder (used when loading from DB)
+        if password.startswith("<hashed"):
             return password
 
         salt = bcrypt.gensalt()

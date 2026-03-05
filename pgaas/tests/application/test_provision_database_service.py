@@ -264,7 +264,7 @@ class TestProvisionDatabaseService:
 
         # Assert
         assert result.connection_info is not None
-        assert result.connection_info.host == f"postgres-{db_name}.postgres.default.svc.cluster.local"
+        assert result.connection_info.host == f"postgres-{db_name}.postgres.svc.cluster.local"
         assert result.connection_info.port == 5432
         assert result.connection_info.database == "postgres"
 

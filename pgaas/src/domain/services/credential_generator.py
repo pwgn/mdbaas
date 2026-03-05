@@ -9,6 +9,8 @@ import secrets
 import string
 from uuid import uuid4
 
+from src.domain.model.value_objects import DatabaseCredentials
+
 
 class CredentialGeneratorService:
     """
@@ -85,19 +87,13 @@ class CredentialGeneratorService:
 
         return password
 
-    def generate_credentials(self) -> tuple[str, str]:
+    def generate_credentials(self) -> DatabaseCredentials:
         """
-        Generate both username and password.
-
-        Convenience method that generates a complete set of credentials.
+        Generate both username and password as a DatabaseCredentials value object.
 
         Returns:
-            tuple[str, str]: (username, password)
-
-        Example:
-            username, password = service.generate_credentials()
-            # Returns: ("user_abc12345", "aB3!xY7@......")
+            DatabaseCredentials: Typed value object with username and password
         """
         username = self.generate_username()
         password = self.generate_password()
-        return username, password
+        return DatabaseCredentials(username=username, password=password)

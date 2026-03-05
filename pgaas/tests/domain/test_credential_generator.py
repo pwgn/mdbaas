@@ -55,12 +55,12 @@ class TestCredentialGeneratorService:
 
         assert len(passwords) == len(set(passwords)), "All passwords should be unique"
 
-    def test_generate_credentials_returns_both(self):
-        """Test that generate_credentials returns both username and password."""
+    def test_generate_credentials_returns_database_credentials(self):
+        """Test that generate_credentials returns a DatabaseCredentials value object."""
+        from src.domain.model.value_objects import DatabaseCredentials
         service = CredentialGeneratorService()
-        username, password = service.generate_credentials()
+        creds = service.generate_credentials()
 
-        assert isinstance(username, str)
-        assert isinstance(password, str)
-        assert len(username) > 0
-        assert len(password) >= 32
+        assert isinstance(creds, DatabaseCredentials)
+        assert len(creds.username) > 0
+        assert len(creds.password) >= 32

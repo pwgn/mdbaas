@@ -84,7 +84,8 @@ class DatabaseInstanceORM(Base):
 
     # Lifecycle state
     state = Column(
-        PgEnum(DatabaseStateEnum, name="database_state_enum", create_type=False),
+        PgEnum(DatabaseStateEnum, name="database_state_enum", create_type=False,
+               values_callable=lambda obj: [e.value for e in obj]),
         nullable=False,
         default=DatabaseStateEnum.PROVISIONING,
         index=True,

@@ -16,6 +16,7 @@ from src.domain.model.value_objects import (
     ConnectionInfo,
 )
 from src.domain.services.credential_generator import CredentialGeneratorService
+from src.config.settings import settings
 
 if TYPE_CHECKING:
     from src.domain.repositories.database_instance_repository import IDatabaseInstanceRepository
@@ -233,7 +234,7 @@ class ProvisionDatabaseService:
 
             # Step 9: Build connection info
             connection_info = ConnectionInfo(
-                host=f"postgres-{database_name}.postgres.default.svc.cluster.local",
+                host=f"postgres-{database_name}.{settings.kubernetes_namespace}.svc.cluster.local",
                 port=5432,
                 database="postgres",
             )

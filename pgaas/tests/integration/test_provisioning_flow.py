@@ -125,7 +125,7 @@ async def test_full_flow_returns_running_database_with_credentials(
     assert data["name"] == "integration-test-db"
     assert data["state"] == "running"
     assert data["connection_info"]["host"] == (
-        "postgres-integration-test-db.postgres.default.svc.cluster.local"
+        "postgres-integration-test-db.postgres.svc.cluster.local"
     )
     assert data["connection_info"]["port"] == 5432
     assert data["connection_info"]["username"] == "user_abc123"
