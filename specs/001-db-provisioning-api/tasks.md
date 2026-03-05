@@ -216,16 +216,16 @@
 
 ### Environment Bootstrap
 
-- [ ] TE01 Create RBAC ClusterRole and ClusterRoleBinding for API to manage StatefulSets/Services/Secrets/PVCs in postgres namespace in k8s/rbac/rbac.yaml
-- [ ] TE02 Create `.env.example` documenting all required environment variables with defaults and descriptions in pgaas/.env.example
-- [ ] TE03 Verify `uv run alembic upgrade head` runs cleanly against a real PostgreSQL instance (docker run postgres:15)
-- [ ] TE04 Verify API starts and `/health` responds: `uv run uvicorn src.presentation.api.main:app --reload` + `curl http://localhost:8000/health`
+- [X] TE01 Create RBAC ClusterRole and ClusterRoleBinding for API to manage StatefulSets/Services/Secrets/PVCs in postgres namespace in k8s/rbac/rbac.yaml
+- [X] TE02 Create `.env.example` documenting all required environment variables with defaults and descriptions in pgaas/.env.example
+- [X] TE03 Verify `uv run alembic upgrade head` runs cleanly against a real PostgreSQL instance (docker run postgres:15)
+- [X] TE04 Verify API starts and `/health` responds: `uv run uvicorn src.presentation.api.main:app --reload` + `curl http://localhost:8000/health`
 
 ### Real Smoke Tests (per user story)
 
-- [ ] TE05 [US1] Real smoke test: POST /databases against kind cluster, verify StatefulSet + Service + Secret appear via `kubectl get all -n postgres`
-- [ ] TE06 [US2] Real smoke test: GET /databases/{name} returns live health status after TE05 (real psycopg2 health check)
-- [ ] TE07 [US3] Real smoke test: GET /databases returns list with the database created in TE05
+- [X] TE05 [US1] Real smoke test: POST /databases against kind cluster, verify StatefulSet + Service + Secret appear via `kubectl get all -n postgres`
+- [X] TE06 [US2] Real smoke test: GET /databases/{name} returns live health status after TE05 (real psycopg2 health check)
+- [X] TE07 [US3] Real smoke test: GET /databases returns list with the database created in TE05
 
 **Checkpoint**: API communicates with a real Kubernetes cluster and real PostgreSQL. All three user stories verified against live infrastructure.
 
