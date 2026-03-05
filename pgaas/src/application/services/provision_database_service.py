@@ -239,33 +239,39 @@ class ProvisionDatabaseService:
                 database="postgres",
             )
 
-            # Step 10: Run health check
-            try:
-                is_healthy = await self._health_checker.check_health(
-                    connection_info=connection_info,
-                    credentials=credentials,
+            # Step 10: Run health check (skippable for local dev outside cluster)
+            if settings.skip_provision_health_check:
+                logger.warning(
+                    "Skipping post-provision health check (SKIP_PROVISION_HEALTH_CHECK=true)",
+                    extra={**ctx, "step": "health_check"},
                 )
-                if not is_healthy:
-                    error_msg = "Database health check failed after provisioning"
+            else:
+                try:
+                    is_healthy = await self._health_checker.check_health(
+                        connection_info=connection_info,
+                        credentials=credentials,
+                    )
+                    if not is_healthy:
+                        error_msg = "Database health check failed after provisioning"
+                        logger.error(
+                            "Post-provision health check failed",
+                            extra={**ctx, "step": "health_check"},
+                        )
+                        instance.mark_as_failed(error_msg)
+                        await self._repository.save(instance)
+                        raise ProvisioningFailedError(database_name, error_msg)
+                    logger.info("Health check passed", extra={**ctx, "step": "health_check"})
+                except ProvisioningFailedError:
+                    raise  # Re-raise if already handled
+                except Exception as e:
+                    error_msg = f"Error during health check: {str(e)}"
                     logger.error(
-                        "Post-provision health check failed",
-                        extra={**ctx, "step": "health_check"},
+                        "Health check error",
+                        extra={**ctx, "error": str(e), "step": "health_check"},
                     )
                     instance.mark_as_failed(error_msg)
                     await self._repository.save(instance)
                     raise ProvisioningFailedError(database_name, error_msg)
-                logger.info("Health check passed", extra={**ctx, "step": "health_check"})
-            except ProvisioningFailedError:
-                raise  # Re-raise if already handled
-            except Exception as e:
-                error_msg = f"Error during health check: {str(e)}"
-                logger.error(
-                    "Health check error",
-                    extra={**ctx, "error": str(e), "step": "health_check"},
-                )
-                instance.mark_as_failed(error_msg)
-                await self._repository.save(instance)
-                raise ProvisioningFailedError(database_name, error_msg)
 
             # Step 11: Transition to RUNNING state
             instance.mark_as_running(

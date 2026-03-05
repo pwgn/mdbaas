@@ -138,6 +138,16 @@ class Settings(BaseSettings):
         description="Memory limit for database pods"
     )
 
+    # Development overrides
+    skip_provision_health_check: bool = Field(
+        default=False,
+        description=(
+            "Skip the post-provision health check. Use for local dev when the API "
+            "runs outside the cluster and cannot reach cluster-internal services. "
+            "NEVER enable in production."
+        )
+    )
+
     # Security Configuration
     credential_username_length: int = Field(
         default=16,
