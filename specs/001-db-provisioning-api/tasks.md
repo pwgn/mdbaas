@@ -235,12 +235,12 @@
 
 **Purpose**: Create Kubernetes deployment manifests per Constitution Principle II (IaC)
 
-- [ ] T081 [P] Create API service Deployment manifest with environment variable configuration in k8s/api-service/deployment.yaml
-- [ ] T082 [P] Create API service Service manifest (LoadBalancer or ClusterIP) in k8s/api-service/service.yaml
-- [ ] T083 [P] Create API service ConfigMap for non-sensitive configuration in k8s/api-service/configmap.yaml
-- [ ] T084 [P] Create StatefulSet template for PostgreSQL instances in k8s/database-templates/statefulset-template.yaml
-- [ ] T085 [P] Create Service template (headless) for PostgreSQL instances in k8s/database-templates/service-template.yaml
-- [ ] T086 [P] Create PVC template for PostgreSQL data volumes in k8s/database-templates/pvc-template.yaml
+- [X] T081 [P] Create API service Deployment manifest with environment variable configuration in k8s/api-service/deployment.yaml
+- [X] T082 [P] Create API service Service manifest (LoadBalancer or ClusterIP) in k8s/api-service/service.yaml
+- [X] T083 [P] Create API service ConfigMap for non-sensitive configuration in k8s/api-service/configmap.yaml
+- [X] T084 [P] Create StatefulSet template for PostgreSQL instances in k8s/database-templates/statefulset-template.yaml
+- [X] T085 [P] Create Service template (headless) for PostgreSQL instances in k8s/database-templates/service-template.yaml
+- [X] T086 [P] Create PVC template for PostgreSQL data volumes in k8s/database-templates/pvc-template.yaml
 
 ---
 
