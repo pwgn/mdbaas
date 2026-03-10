@@ -1,0 +1,23 @@
+---
+# Service: exposes the pgaas API within the cluster (ClusterIP).
+#
+# For external access use an Ingress or change type to LoadBalancer.
+# ClusterIP is correct when accessed via an Ingress controller.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pgaas
+  namespace: pgaas
+  labels:
+    app: pgaas
+    component: api
+spec:
+  type: ClusterIP
+  selector:
+    app: pgaas
+    component: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+      protocol: TCP

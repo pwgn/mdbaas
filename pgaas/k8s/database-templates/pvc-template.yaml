@@ -1,0 +1,28 @@
+---
+# PVC template for a provisioned PostgreSQL database instance.
+#
+# PVCs are created automatically by the StatefulSet's volumeClaimTemplates.
+# The resulting PVC name follows the pattern:
+#   postgres-data-postgres-<DATABASE_NAME>-0
+#
+# This file documents the expected PVC shape for reference.
+# You do NOT apply this template directly.
+#
+# To inspect a provisioned database's PVC:
+#   kubectl get pvc -n postgres -l database=<DATABASE_NAME>
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data-postgres-<DATABASE_NAME>-0
+  namespace: postgres
+  labels:
+    app: postgres
+    database: <DATABASE_NAME>
+    managed-by: pgaas
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 10Gi

@@ -1,0 +1,46 @@
+---
+# ConfigMap: non-sensitive configuration for the pgaas API service.
+# Sensitive values (DATABASE_URL, credentials) must live in a Secret, not here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pgaas-config
+  namespace: pgaas
+  labels:
+    app: pgaas
+    component: api
+data:
+  ENVIRONMENT: "production"
+  API_HOST: "0.0.0.0"
+  API_PORT: "8000"
+  API_WORKERS: "4"
+  API_RELOAD: "false"
+
+  # Kubernetes configuration
+  KUBERNETES_NAMESPACE: "postgres"
+  KUBERNETES_IN_CLUSTER: "true"
+
+  # Database provisioning defaults
+  DATABASE_IMAGE: "docker.io/library/postgres:15"
+  DATABASE_STORAGE_CLASS: "standard"
+  DATABASE_STORAGE_SIZE: "10Gi"
+  DATABASE_PROVISIONING_TIMEOUT: "120"
+  DATABASE_CPU_REQUEST: "100m"
+  DATABASE_MEMORY_REQUEST: "256Mi"
+  DATABASE_CPU_LIMIT: "1000m"
+  DATABASE_MEMORY_LIMIT: "1Gi"
+
+  # Security
+  CREDENTIAL_USERNAME_LENGTH: "16"
+  CREDENTIAL_PASSWORD_LENGTH: "32"
+
+  # Logging
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+
+  # CORS — restrict in production
+  CORS_ENABLED: "true"
+  CORS_ORIGINS: '["https://your-frontend-domain.example.com"]'
+
+  # Never skip health check in production
+  SKIP_PROVISION_HEALTH_CHECK: "false"

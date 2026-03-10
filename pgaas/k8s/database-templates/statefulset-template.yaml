@@ -1,0 +1,73 @@
+---
+# StatefulSet template for a provisioned PostgreSQL database instance.
+#
+# This file documents the shape of the resource the API creates dynamically.
+# The API (StatefulSetManager) generates this at runtime with:
+#   - name:      postgres-{database_name}
+#   - namespace: value of KUBERNETES_NAMESPACE (default: postgres)
+#   - labels:    database={database_name}, managed-by=pgaas
+#
+# You do NOT apply this template directly. It is reference documentation.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-<DATABASE_NAME>
+  namespace: postgres
+  labels:
+    app: postgres
+    database: <DATABASE_NAME>
+    managed-by: pgaas
+spec:
+  serviceName: postgres-<DATABASE_NAME>   # Must match the headless Service name
+  replicas: 1                             # MVP: single instance, no HA
+  selector:
+    matchLabels:
+      app: postgres
+      database: <DATABASE_NAME>
+  template:
+    metadata:
+      labels:
+        app: postgres
+        database: <DATABASE_NAME>
+        managed-by: pgaas
+    spec:
+      containers:
+        - name: postgres
+          image: docker.io/library/postgres:15
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-<DATABASE_NAME>-credentials
+                  key: username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-<DATABASE_NAME>-credentials
+                  key: password
+            - name: POSTGRES_DB
+              value: postgres
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 10Gi

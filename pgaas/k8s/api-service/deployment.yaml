@@ -1,0 +1,79 @@
+---
+# Deployment: runs the pgaas API service inside the cluster.
+#
+# Prerequisites before applying:
+#   1. Namespace exists:  kubectl create namespace pgaas
+#   2. RBAC applied:      kubectl apply -f k8s/rbac/rbac.yaml
+#   3. ConfigMap applied: kubectl apply -f k8s/api-service/configmap.yaml
+#   4. Secret exists:     kubectl apply -f k8s/api-service/secret.yaml (see secret.yaml.example)
+#
+# Build the image first:
+#   docker build -t pgaas:latest .
+#   kind load docker-image pgaas:latest --name pgaas  (for kind clusters)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pgaas
+  namespace: pgaas
+  labels:
+    app: pgaas
+    component: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pgaas
+      component: api
+  template:
+    metadata:
+      labels:
+        app: pgaas
+        component: api
+    spec:
+      serviceAccountName: default  # Must be bound to pgaas-database-manager ClusterRole
+
+      containers:
+        - name: api
+          image: pgaas:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+
+          # Non-sensitive config from ConfigMap
+          envFrom:
+            - configMapRef:
+                name: pgaas-config
+
+          # Sensitive config from Secret (DATABASE_URL, etc.)
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: pgaas-secret
+                  key: database_url
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
